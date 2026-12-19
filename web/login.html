@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Pix Count</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top right,#195868,#0a1933 75%);font:16px/1.5 system-ui;color:#edfaff}
+main{width:min(92%,410px);background:#0e253d;padding:32px;border:1px solid #ffffff30;border-radius:22px;box-shadow:0 16px 50px #07132155}
+small{color:#7ae5cc;letter-spacing:2px}
+h1{margin:4px 0 22px;letter-spacing:-1px}
+input,button{display:block;width:100%;font:inherit;padding:12px;border:0;border-radius:10px;margin-top:8px}
+button{background:#77ebd3;color:#062b30;font-weight:700;cursor:pointer}
+p{color:#ffbcbc}p:empty{display:none}
+</style>
+<main>
+<small>PIXALOGICS</small>
+<h1>Pix Count</h1>
+<form method="post" action="/login">
+<label>Dashboard password<input name="password" type="password" autocomplete="current-password" required autofocus></label>
+<p role="alert"><!--message--></p>
+<button>Sign in</button>
+</form>
+</main></html>
