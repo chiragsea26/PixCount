@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera only · Pix Count</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#092930;color:#effffd;font:16px/1.5 system-ui}main{max-width:640px;margin:auto;padding:24px}small{letter-spacing:.15em;color:#66e3c7}h1{margin:8px 0}video{background:#061b20;width:100%;max-height:50dvh;border-radius:18px}strong{display:block;font-size:44px;letter-spacing:.2em;color:#74efd3}button{width:100%;padding:16px;font:inherit;font-weight:700;background:#7fead4;color:#073a36;border:0;border-radius:14px}p{color:#cbe1e5}
+body{min-height:100dvh;background:radial-gradient(ellipse at 90% 0,#165961,transparent 60%),linear-gradient(160deg,#10223a,#071924)}
+main{padding:clamp(18px,5vw,32px)}
+h1{display:flex;align-items:center;gap:12px;letter-spacing:-.04em}
+h1 svg{width:36px;color:#79efd1}
+#state{padding:14px 16px;border-radius:16px;background:#e5fffc10;border:1px solid #c9fff72b}
+#pin:not(:empty){margin:16px 0;text-align:center;border:1px dashed #79efd17d;border-radius:16px;background:#0b2536;font-variant-numeric:tabular-nums}
+#pin:not(:empty):before{content:'PAIRING CODE';display:block;color:#c8f5ee;font-size:11px;padding-top:14px;letter-spacing:.18em}
+video{display:block;margin-top:16px;border:1px solid #c9fff735}
+button{margin-bottom:12px;cursor:pointer}
+button:disabled{opacity:.55}
+#notice{position:sticky;top:6px;background:#fff0bb;color:#412808;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 20px #0004;z-index:1}
+#notice[data-level=urgent]{background:#921e33;color:white}
+#notice[data-level=goal]{background:#acf5dc;color:#073a36}
+#messages{white-space:pre-line;overflow-wrap:anywhere;max-height:30dvh;overflow:auto;font-weight:650}
+#notice button,#audioTools button{padding:9px;margin:6px 0 0;background:#102738;color:white;border:1px solid #ffffff66;font-size:14px}
+#audioTools{display:flex;gap:8px}
+#cameraTools{display:flex;gap:8px}
+#cameraTools button{padding:11px}
+#mirror{width:100%;max-height:50dvh;object-fit:contain;background:#061b20;border-radius:18px}
+#readout:not([hidden]){display:block;color:#79efd1;font-weight:700;margin:8px 0}
+#details{margin-top:8px;font-size:14px;padding:10px}
+main[data-wide=yes] #details{display:none}
+main:has(#mirror:not([hidden])) video{opacity:0;position:absolute;width:1px;height:1px}
+main[data-wide=yes]{position:fixed;inset:0;background:#030d16;max-width:none;height:100dvh;width:100%;padding:0;z-index:10}
+main[data-wide=yes] :is(h1,small,p,#audioTools){display:none}
+main[data-wide=yes] :is(video,#mirror){position:absolute;inset:0;height:100%;width:100%;object-fit:contain;max-height:none;border:0;margin:0;border-radius:0}
+main[data-wide=yes] #state,main[data-wide=yes] #readout,main[data-wide=yes] #cameraTools,main[data-wide=yes] #pin:not(:empty),main[data-wide=yes] #notice{position:absolute;z-index:2;left:3%;right:3%;margin:0}
+main[data-wide=yes] #state{top:max(8px,env(safe-area-inset-top));padding:8px 12px;font-size:13px;background:#06192ddd}
+main[data-wide=yes] #pin:not(:empty),main[data-wide=yes] #notice{top:19%}
+main[data-wide=yes] #readout{bottom:calc(66px + env(safe-area-inset-bottom));background:#06192ddd;border-radius:12px;padding:6px 12px;width:fit-content}
+main[data-wide=yes] #cameraTools{bottom:max(8px,env(safe-area-inset-bottom))}
+main[data-wide=yes] #cameraTools button{margin:0;background:#06192ddd;color:white;border:1px solid #ffffff70;font-size:14px}
+</style>
+<main><small>PIX COUNT / CAMERA ONLY</small><h1><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Camera phone</h1>
+<div id="state" role="status">Connecting…</div><strong id="pin"></strong>
+<section id="notice" hidden><div id="messages" role="alert"></div><button id="dismiss">Dismiss on this phone</button></section>
+<video muted playsinline autoplay></video>
+<img id="mirror" hidden alt="Host detections and counting zones">
+<output id="readout" hidden></output>
+<p>Keep this screen open and point the camera at the station. The host handles detection, counting and reports.</p>
+<div id="cameraTools"><button disabled id="enable">Enable camera</button><button id="wide" hidden>Full screen</button></div><button id="retry" hidden>Retry connection</button>
+<div id="audioTools"><button id="mute">Mute alerts</button><button id="testSound">Test sound</button></div>
+<button id="details" aria-pressed="false">Show host detections · uses more data</button>
+<p id="soundInfo">Enable the camera or test sound to activate audible warnings. Keep this screen open.</p></main>
+<script>
+const video=document.querySelector('video'),button=document.querySelector('#enable'),state=document.querySelector('#state'),pin=document.querySelector('#pin')
+const notice=document.querySelector('#notice'),messages=document.querySelector('#messages'),mute=document.querySelector('#mute'),soundInfo=document.querySelector('#soundInfo')
+let audio,muted=false,historyItems=[],seen=[],lost=false
+function audioStatus(){
+ soundInfo.textContent=muted?'Visual alerts only':audio?.state==='running'?'Alert sounds enabled · Keep media volume up':'Tap Test sound to enable audio. Visual alerts stay on.'
+}
+async function unlock(){
+ if(muted)return
+ try{
+   audio??=new (window.AudioContext||window.webkitAudioContext)()
+   audio.onstatechange=audioStatus
+   await audio.resume()
+ }catch{}
+ audioStatus()
+}
+function beep(level){
+ if(muted||audio?.state!=='running'){audioStatus();return}
+ const notes=level==='urgent'?[950,620,950,620,950,620]:level==='goal'?[523,784]:[740,740,740]
+ try{
+   notes.forEach((hz,i)=>{
+     const tone=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+i*.22
+     tone.frequency.value=hz
+     gain.gain.setValueAtTime(0,at)
+     gain.gain.linearRampToValueAtTime(.13,at+.012)
+     gain.gain.linearRampToValueAtTime(0,at+.19)
+     tone.connect(gain);gain.connect(audio.destination)
+     tone.start(at);tone.stop(at+.2)
+   })
+ }catch{soundInfo.textContent='Audio unavailable · Check media settings'}
+}
+mute.onclick=()=>{
+ muted=!muted
+ mute.textContent=muted?'Enable sounds':'Mute alerts'
+ if(muted)audio?.suspend().catch(()=>{})
+ else unlock()
+ audioStatus()
+}
+document.querySelector('#testSound').onclick=async()=>{
+ muted=false;mute.textContent='Mute alerts';await unlock();beep('warning')
+}
+document.querySelector('#dismiss').onclick=()=>{historyItems=[];notice.hidden=true}
+function warnings(items){
+ const incoming=items.filter(a=>!a.id||!seen.includes(a.id))
+ if(!incoming.length)return
+ seen=seen.concat(incoming.map(a=>a.id).filter(Boolean)).slice(-48)
+ const priority=list=>list.some(a=>a.level==='urgent')?'urgent':list.some(a=>a.level==='warning')?'warning':'goal'
+ historyItems=incoming.reverse().concat(historyItems).slice(0,12)
+ messages.textContent=historyItems.map(a=>({urgent:'⚠ ',warning:'! ',goal:'✓ '}[a.level])+a.message).join('\n')
+ notice.hidden=false;notice.setAttribute('data-level',priority(historyItems))
+ messages.scrollTop=0
+ beep(priority(incoming))
+}
+const canvas=document.createElement('canvas'),queue=[]
+const retry=document.querySelector('#retry')
+const main=document.querySelector('main'),wide=document.querySelector('#wide'),mirror=document.querySelector('#mirror'),readout=document.querySelector('#readout')
+let enlarged=false,previewTimeout,detailsOn=false,hostBusy=false
+const details=document.querySelector('#details')
+details.onclick=()=>{
+ detailsOn=!detailsOn
+ details.setAttribute('aria-pressed',String(detailsOn))
+ details.textContent=detailsOn?'Use lightweight camera view':'Show host detections · uses more data'
+ if(!detailsOn)displayHost(null)
+}
+function enlarge(value){
+ enlarged=value
+ main.setAttribute('data-wide',value?'yes':'no')
+ wide.textContent=value?'✕ Exit full screen':'⛶ Full screen'
+ if(value)main.requestFullscreen?.().catch(()=>{})
+ else if(document.fullscreenElement===main)document.exitFullscreen().catch(()=>{})
+}
+wide.onclick=()=>enlarge(!enlarged)
+document.addEventListener?.('fullscreenchange',()=>{if(!document.fullscreenElement)enlarge(false)})
+window.addEventListener('keydown',e=>{if(e.key==='Escape')enlarge(false)})
+function displayHost(preview){
+ clearTimeout(previewTimeout)
+ if(!active||!detailsOn||!preview){
+   readout.hidden=mirror.hidden=true
+   mirror.removeAttribute('src')
+   readout.textContent=''
+   return
+ }
+ mirror.src='data:image/jpeg;base64,'+preview.image
+ readout.hidden=mirror.hidden=false
+ readout.textContent='Host count · '+preview.count+(preview.target?' / '+preview.target:'')
+ previewTimeout=setTimeout(()=>displayHost(null),4500)
+}
+mirror.onerror=()=>displayHost(null)
+const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+let client=randomId()
+try{
+ const saved=JSON.parse(sessionStorage.getItem('counter-camera'))
+ if(saved?.invite===location.hash&&/^[a-f0-9]{32}$/.test(saved.client))client=saved.client
+ sessionStorage.setItem('counter-camera',JSON.stringify({invite:location.hash,client}))
+}catch{}
+let key=location.hash.slice(1),active=false,paired=false,ended=false,sending=false
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+function stop(){
+ active=false
+ enlarge(false);wide.hidden=true;displayHost(null)
+ video.srcObject?.getTracks().forEach(track=>track.stop())
+ video.srcObject=null
+ button.textContent='Enable camera'
+}
+async function call(path,body){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000)
+ let r
+ const headers={'X-Key':key}
+ if(path==='stream-ready')headers['X-Wait']='1'
+ if(path==='camera-state'&&active&&detailsOn)headers['X-Preview']='1'
+ try{r=await fetch('/'+path,{method:body?'POST':'GET',headers,body,signal:controller.signal})}
+ finally{clearTimeout(timer)}
+ if(r.status===403){
+   ended=true;stop();button.disabled=true;pin.textContent=''
+   state.textContent='Connection ended. Scan a new QR on the host.'
+ }
+ if(!r.ok)throw Error('Connection unavailable')
+ return r.json()
+}
+async function send(){
+ if(sending)return
+ sending=true
+ while(queue.length&&!ended){
+   try{
+     const item=queue[0],reply=await call('send/'+item.id,item.blob)
+     if(reply.retry){state.textContent='Host busy';await wait(300);continue}
+     hostBusy=reply.depth>=2
+     queue.shift()
+     state.textContent=active?'● Live':'Camera stopped'
+   }catch{if(!ended){state.textContent='Reconnecting · '+queue.length+' pending';await wait(900)}}
+ }
+ sending=false
+}
+async function capture(track){
+ while(active&&video.srcObject?.getTracks()[0]===track){
+   if(track.readyState==='ended'){stop();state.textContent='Camera stopped. Enable it to resume.';warnings([{level:'urgent',message:state.textContent}]);return}
+   if(hostBusy&&!queue.length){
+     try{hostBusy=!(await call('stream-ready')).ready}
+     catch{if(!ended)state.textContent='Reconnecting…';await wait(700);continue}
+     if(!active||video.srcObject?.getTracks()[0]!==track)return
+     if(hostBusy){state.textContent='Waiting for host';continue}
+   }
+   if(!queue.length&&video.videoWidth&&video.readyState>=2){
+     const scale=Math.min(1,900/Math.max(video.videoWidth,video.videoHeight))
+     const w=Math.floor(video.videoWidth*scale),h=Math.floor(video.videoHeight*scale)
+     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+     canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.78))
+     if(blob&&active&&video.srcObject?.getTracks()[0]===track){
+       queue.push({id:'live-'+randomId(),blob});send()
+     }
+   }
+   await wait(queue.length?85:25)
+ }
+}
+button.onclick=async()=>{
+ if(active){stop();state.textContent='Camera stopped · '+queue.length+' pending';return}
+ button.disabled=true
+ unlock()
+ wide.hidden=false;enlarge(true)
+ try{
+   video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:960}},audio:false})
+   if(ended){stop();return}
+   await video.play()
+   active=true;button.textContent='Stop camera'
+   if(paired)capture(video.srcObject.getTracks()[0])
+ }catch(e){
+   stop()
+   if(!ended)state.textContent=!navigator.mediaDevices?'Camera unavailable. Open this HTTPS link in your phone browser.':
+    e.name==='NotAllowedError'?'Camera permission denied. Allow camera access in site settings and retry.':
+    e.name==='NotReadableError'?'Camera busy. Close other camera apps and retry.':'Camera unavailable. Check the camera and retry.'
+ }
+ button.disabled=ended
+}
+async function join(){
+ retry.hidden=true
+ try{
+   const data=await call('camera-join',client)
+   key=data.sender;pin.textContent=data.code
+   paired=!data.code
+   state.textContent=paired?'Reconnected · Enable camera to resume streaming':'Enable the camera and enter this code on the host. Streaming starts when paired.'
+   button.disabled=false
+ }catch{if(!ended){state.textContent='Cannot reach the host. Check Wi-Fi and retry.';retry.hidden=false}return}
+ while(!ended){
+   await wait(paired&&active&&detailsOn?380:900)
+   try{
+     const reply=await call('camera-state')
+     if(lost)state.textContent=active?'Reconnected · Streaming':'Reconnected · Camera stopped'
+     lost=false
+     if(detailsOn)displayHost(reply.preview)
+     warnings(reply.alerts||[])
+     if(paired)continue
+     paired=reply.paired
+     if(paired){
+       pin.textContent=''
+       state.textContent=active?'Connected':'Paired · Enable camera to start streaming'
+       if(active)capture(video.srcObject.getTracks()[0])
+     }
+   }catch{
+     if(!ended){
+       state.textContent='Waiting for the host…'
+       if(paired&&!lost)warnings([{level:'urgent',message:'Host unreachable. Check Wi-Fi and verify the count.'}])
+       lost=true
+     }
+   }
+ }
+}
+window.addEventListener('pagehide',stop)
+window.addEventListener('hashchange',()=>{stop();location.reload()})
+retry.onclick=join
+join()
+</script></html>

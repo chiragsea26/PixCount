@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pix Count</title><link rel="stylesheet" href="style.css">
+<header><div class="brand"><b aria-hidden="true"></b><div><small>PIXALOGICS</small><h1>Pix Count</h1></div></div><div class="headerTools"><button id="pendingBadge" hidden>Alerts</button><select id="language" aria-label="Language"><option>English</option><option>हिन्दी</option><option>ગુજરાતી</option><option>मराठी</option></select><button id="connect" hidden>Full phone app</button></div></header>
+<article id="reconnect" hidden role="alert">
+<small>PIX COUNT</small><h2>Reconnect to the counter</h2>
+<p id="accessHelp"></p><button id="retryAccess" class="primary">Retry connection</button>
+</article>
+<nav id="tabs"><button id="navHome">Count</button><button id="navObjects">Objects</button><button id="navStations">Stations</button><button id="navHistory">History</button></nav>
+<div id="crumb"><button id="back">‹ Back</button><strong id="pageTitle"></strong><button id="returnLive" hidden>Return to session</button></div>
+<main id="workspace">
+<section id="homePage" class="wide">
+<article class="welcome"><svg class="illustration" viewBox="0 0 510 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#5799ad"/><stop offset="1" stop-color="#235071"/></linearGradient>
+ <linearGradient id="topFace" x2=".7" y2="1"><stop stop-color="#c9fff4"/><stop offset="1" stop-color="#5ce8ca"/></linearGradient>
+ <linearGradient id="sideFace" x2="0" y2="1"><stop stop-color="#4bd4b8"/><stop offset="1" stop-color="#159992"/></linearGradient>
+ <pattern id="mesh" width="50" height="28" patternUnits="userSpaceOnUse"><path d="M0 0L50 28M50 0L0 28" stroke="#63cdd9" stroke-opacity=".14" stroke-width=".8"/></pattern>
+ <g id="parcel" stroke-linejoin="round">
+  <path d="M0 3L56 32 0 63 -56 32Z" fill="#081c34" opacity=".6"/>
+  <path d="M-46 -24L0 0V53L-46 28Z" fill="url(#sideFace)"/>
+  <path d="M46 -24L0 0V53L46 28Z" fill="#087b7f"/>
+  <path d="M-46 -24L0 -49 46 -24 0 0Z" fill="url(#topFace)"/>
+  <path d="M-27 -35L19 -10 19 8 28 3 28 -15 -18 -40Z" fill="#174c64" opacity=".57"/>
+  <path d="M-35 3L-14 14V29L-35 18Z" fill="#b5faee"/>
+  <path d="M-31 9L-18 16M-31 13L-23 17" stroke="#1e7679" stroke-width="2"/>
+  <path d="M-46 -24L0 0 46 -24M0 0V53" fill="none" stroke="#d7fff9" stroke-opacity=".55"/>
+ </g>
+</defs>
+<path fill="url(#mesh)" d="M0 0H510V300H0Z"/>
+<path d="M-5 268L475 6 574 62 94 326Z" fill="#112b46" stroke="url(#rail)" stroke-width="4"/>
+<path d="M-5 257L475 -5 574 51 94 315Z" fill="#214463" stroke="#49859a" stroke-width="2"/>
+<path d="M32 263L503 6M74 286L545 29" stroke="#598699" stroke-width="2" stroke-dasharray="9 7"/>
+<use href="#parcel" x="389" y="76" opacity=".74"/><use href="#parcel" x="137" y="215" opacity=".85"/>
+<use href="#parcel" x="263" y="145"/>
+<g fill="none" stroke="#84ffe1" stroke-width="3" stroke-linecap="round">
+<path d="M193 103V77H220 M306 77H333V103 M333 186V212H306 M220 212H193V186"/>
+<path d="M175 147H351" opacity=".4" stroke-width="8"/><path d="M175 147H351" stroke-width="1.7"/>
+</g>
+<g transform="translate(227 42)"><rect width="72" height="25" rx="7" fill="#73efd3"/><circle cx="14" cy="12" r="3" fill="#0b645b"/><text x="25" y="17" fill="#133452" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">× 03</text></g>
+</svg><small>COUNTING WORKSPACE</small><h2>Ready to count?</h2><p id="overview">Choose a camera, an object and a station.</p><span id="sourceSummary">Connecting</span></article>
+<details id="monitorStations"><summary>Station monitor</summary><p>Open a separate tab for each camera. This view refreshes saved checkpoints every five seconds.</p><div id="stationFeed"></div></details>
+<article id="recovery" hidden><h2>Unfinished sessions</h2><p>Only resume after closing the original session. Reconnect the same camera or reselect the original file. Review the quantity after any gap.</p><div id="drafts"></div><button id="cancelResume" hidden>Cancel recovery</button></article>
+<div class="countStart"><article id="cameraCard" hidden>
+<div class="row"><h2 class="setupTitle">Camera source</h2><span id="cameraState" role="status">Choose a camera</span></div>
+<div class="sourceOptions"><button id="addCamera"><b id="remoteTitle">Add camera</b><span>Stream from another phone</span></button><button id="localCamera"><b>Use this device</b><span>Capture and count here</span></button><button id="fileCamera"><b>Photo or video</b><span>Analyze a saved file</span></button></div>
+<p id="cameraHint">Connect another phone to capture video and count here.</p>
+<div id="previewStage"><img id="phonePreview" hidden alt="Latest frame from the camera phone" style="width:100%;object-fit:contain;background:#102839;border-radius:12px;margin-top:12px"><button id="expandPhone" hidden>⛶ Full screen</button></div>
+<button id="checkPhone" hidden>Test phone stream</button><p id="phoneTest" role="status"></p><button id="endCamera" hidden>Disconnect camera</button></article>
+<article id="quickStart"><small>SESSION</small><h2>Selected setup</h2><p id="setupInfo"></p><div class="pair"><button id="begin" class="primary" disabled>Start counting →</button><button id="trySample" disabled>Try a sample photo</button></div></article>
+</div>
+<div class="metrics"><button id="sessionCard"><b id="sessionStat">0</b>Saved sessions</button><button id="objectCard"><b id="objectStat">0</b>Custom objects</button><button id="stationCard"><b id="stationStat">0</b>Stations</button></div>
+<details id="moreHome"><summary>Profiles and recent sessions</summary><div class="homeGrid"><article><h2 class="setupTitle">Create a profile</h2><div class="pair"><button id="newObject">Add object</button><button id="newStation">Add station</button></div></article><article><div class="row"><h2 class="recentTitle">Recent sessions</h2><button id="allHistory">View all</button></div><div id="recent"></div></article></div></details>
+</section>
+<article id="library" class="wide" hidden><div class="row"><h2 id="libraryTitle"></h2><button id="addItem" class="primary">Add</button></div><input id="filter" type="search" placeholder="Search by name" aria-label="Search by name"><div id="items"></div></article>
+<article id="profile" class="wide" hidden><h2 id="detailName"></h2><p id="description"></p><div id="gallery"></div>
+<details id="training" hidden><summary>Package recognition</summary>
+<p>Saved references are positive examples. Add up to six tightly cropped photos of similar products to reject. Training uses a local linear SVM to check template matches.</p>
+<label>Negative examples<input id="negative" type="file" multiple accept="image/*"></label>
+<label><input type="checkbox" id="clearNegative"> Remove previous negative examples</label>
+<label>Angle search<select id="angles"><option>0</option><option>90</option><option>30</option><option>15</option></select></label>
+<p>0 keeps the original angle. Smaller steps search more orientations at the reference size and take longer.</p>
+<label><input type="checkbox" id="dense"> Allow more overlap between packages</label>
+<p id="trained"></p><button id="train">Save and train</button></details><canvas id="diagram" width="800" height="440" hidden></canvas><div class="pair"><button id="useItem" class="primary">Use in new session</button><button id="editItem">Edit</button></div></article>
+<section id="monitorPage" hidden><article class="monitor"><div class="row"><strong id="status" role="status">Connecting…</strong><small id="engine">YOLOv4-tiny</small></div>
+<p id="liveDetails"></p><div class="stage" id="liveStage"><canvas id="view" hidden></canvas><div id="empty"><div class="focus">⊹</div><canvas id="setupDrawing" width="720" height="320" aria-label="Selected station geometry"></canvas><h2 id="previewTitle">Counting preview</h2><p>Select the preview to draw or edit the counting zone.</p><br><button id="demo" disabled>Try a sample photo</button></div><button id="expandLive" hidden>⛶ Full screen</button><div id="liveOverlay" hidden><b id="screenCount"></b><span id="screenStatus"></span><button id="screenPause">Pause</button></div></div>
+<div id="stats"><div class="row"><div><small id="metric">OBJECTS IN AREA</small><div><strong id="count">0</strong> <span id="goal"></span></div></div><div><button id="adjust" disabled>Adjust</button> <button id="minus" disabled>−1</button> <button id="plus" disabled>+1</button></div></div><progress id="bar" hidden></progress><details id="accuracyPanel" hidden><summary>Verify count</summary><label>Verified count<input id="verified" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="Optional"></label><div><strong id="accuracyValue">Not verified</strong><div id="frameScore"></div></div></details></div>
+<div class="actions"><button class="primary" id="start" disabled>Start session</button><button id="finish" hidden>Finish & save</button></div></article>
+<article id="productionLive" hidden><div class="row"><b id="pace"></b><span id="health"></span></div>
+<p id="diagnostics"></p><p id="channelCounts"></p><p id="alertText" role="status"></p>
+<div id="openAlerts" aria-live="polite"></div><small id="checkpoint"></small></article>
+<p id="note" role="alert"></p></section>
+<article id="setupPage" hidden><h2 class="setupTitle">Session setup</h2><fieldset id="settings">
+<label>Source<select id="source"><option>Device camera</option><option>Photo or video</option><option>Paired phone</option><option>Send camera to PC</option></select></label>
+<button id="setupCamera" hidden>+ Add camera</button><input id="file" type="file" accept="image/*,video/*" hidden>
+<details id="cameraDevices"><summary>Camera settings</summary><button id="findDevices" type="button">List device cameras</button>
+<label>Camera<select id="device"></select></label><button id="anotherStation">Open another station</button>
+<small>Use a separate tab and a different device camera for each station. One phone stream per server.</small></details>
+<div id="detectorSwitch" role="group" aria-label="Detection mode"><button id="standardMode" aria-pressed="true">Saved &amp; built-in</button><button id="worldMode" aria-pressed="false">Smart Mode</button></div>
+<div id="worldControls" hidden><label>What should we count?<input id="worldText" type="text" maxlength="360" placeholder="cardboard box, plastic bottle"></label>
+<small id="worldHelp" role="status"></small></div>
+<div id="standardControls"><label>Object<select id="object"></select></label>
+<div class="pair"><button id="learn">New object</button><button id="manage" hidden>References</button></div></div>
+<label>Station<select id="station"></select></label>
+<div hidden><label>Method<select id="mode"><option>Instant</option><option>Continuous</option></select></label><label id="directionLabel">Direction<select id="direction"><option>Right</option><option>Left</option><option>Down</option><option>Up</option><option>Both directions</option></select></label></div>
+<label hidden><span id="position"></span><input type="range" id="line" min="5" max="100"></label>
+<p id="geometryInfo"></p><div class="pair"><button id="save">Add station</button><button id="edit">Draw / edit</button></div>
+<div class="pair"><label>Batch<input id="batch" maxlength="60" placeholder="Optional"></label><label>Target<input type="number" min="1" max="999999" step="1" id="target" placeholder="Optional"></label></div>
+
+<label>Confidence <span id="threshold"></span><input type="range" min="20" max="95" value="35" id="conf"></label>
+<details id="advanced"><summary>Production options</summary>
+<p class="formHint">Set your target to receive alerts when it is reached and exceeded. Leave blank to disable both.</p>
+<details class="subSettings"><summary>Products and zones</summary>
+<label>Additional products<select id="extraProducts" multiple size="5"></select></label>
+<label>Additional lines and areas<select id="extraLines" multiple size="4"></select></label>
+<p>Use Ctrl for multiple selections. Only the primary station contributes to the target. Other zones have separate totals.</p></details>
+<div class="pair"><label>Shift name<input id="shift" list="shiftNames" maxlength="40" placeholder="Morning"></label><label>Operator<input id="operator" maxlength="40" placeholder="Optional"></label></div>
+<datalist id="shiftNames"><option value="Morning"></option><option value="Afternoon"></option><option value="Night"></option></datalist>
+<details class="subSettings"><summary>Alerts</summary>
+<label>Stoppage warning after seconds without an increase<input id="idleSeconds" type="number" min="0" max="86400" step="1" placeholder="0 disables"></label>
+<div class="pair"><label>No motion (seconds)<input type="number" id="motionSeconds" min="0" max="86400" step="1" placeholder="300"></label><label>Low score below (%)<input type="number" id="warnScore" min="0" max="100" step="1" placeholder="Optional"></label></div>
+<p class="formHint">Blank or zero disables the warning. Choose a score above the detection threshold.</p>
+<label>Restricted area<select id="restricted"></select></label>
+<p class="formHint">Use a saved rectangular station. A person’s feet inside this area trigger an alert. This is an advisory check only.</p>
+<label><input id="scanCodes" type="checkbox"> Read QR and supported retail barcodes</label>
+<label><input id="sound" type="checkbox"> Play alert sound</label>
+<label><input id="snapshots" type="checkbox"> Save up to six event images per session</label></details>
+<button id="saveDefaults">Save production defaults</button><small id="defaultsStatus" role="status"></small>
+</details></fieldset></article>
+<article id="historyPage" hidden class="history"><div class="row"><h2 class="recentTitle">Session history</h2><button id="refresh">Refresh</button><button id="csv">Export CSV</button></div><input id="searchHistory" type="search" placeholder="Search by batch, object, station or date" aria-label="Search sessions"><div class="pair">
+<label>Target status<select id="targetFilter"><option>All sessions</option><option>Reached</option><option>Below target</option><option>No target</option></select></label>
+<label>Automatic count<select id="auditFilter"><option>All sessions</option><option>Matches verified</option><option>Differs from verified</option><option>Not verified</option></select></label>
+<button id="clearHistoryFilters">Reset filters</button></div><details id="insights"><summary>Production overview</summary><label>Filter by shift<input type="search" id="shiftSearch" placeholder="All shifts"></label><p id="summaryStats"></p><p id="accuracyStats"></p><div id="byShift"></div><div id="byDay"></div>
+<div class="row"><button id="printHistory">Print / PDF</button><button id="excel">Export Excel</button></div></details>
+<details id="dailyPanel"><summary>Daily reports</summary>
+<p>Summarizes sessions completed the previous day using the host PC clock. Keep the host running or reopen it to catch up.</p>
+<div id="scheduleControls"><label><input type="checkbox" id="scheduleEnabled"> Generate daily summary</label>
+<div class="pair"><label>Report time<input id="scheduleTime" type="time" value="06:00"></label><button id="saveSchedule">Save schedule</button></div></div>
+<p id="scheduleStatus" role="status"></p><button id="fetchDaily">Refresh reports</button><div id="dailyResults"></div></details>
+<details id="archives"><summary>Backup and restore</summary><p>Includes saved settings, profiles, stations, counts, unfinished sessions and images. Store privately. Restore adds missing items and keeps current settings.</p>
+<button id="backupData">Download backup</button><label>Backup file<input type="file" id="restoreFile" accept=".json"></label><button id="restoreData">Restore missing items</button><p id="restoreStatus" role="status"></p></details>
+<div id="records"></div><div class="row pager"><span id="historySummary"></span><button id="previousRows">Previous</button><button id="nextRows">Next</button></div></article></main><section id="printSheet" hidden></section>
+<dialog id="cameraPair"><h2>Add camera</h2>
+<p>On the other phone, scan this private QR on the same Wi-Fi. Check the host address. Tap Enable camera and enter the four digits here within five minutes.</p>
+<img id="cameraQR" alt="Camera only QR"><details><summary>Camera link</summary><p id="cameraLink"></p></details>
+<label>4-digit pairing code<input id="cameraCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label>
+<p id="pairError" role="alert"></p><button id="approveCamera" class="primary">Pair camera</button>
+<button id="renewCamera">New QR</button> <button data-close>Cancel</button></dialog>
+<dialog id="pair"><h2>Connect a phone</h2><p>Scan on the same private Wi-Fi. Check that the address matches before continuing past the local certificate warning. Keep this code private.</p><img id="qr" alt="Phone connection QR"><p id="address"></p><p>Choose Device camera to count here or Send camera to PC to stream to the paired phone source on desktop.</p><button id="unpair">Disconnect phones</button> <button onclick="this.parentNode.close()">Close</button></dialog>
+<dialog id="calibrate"><div class="row"><button id="objBack">‹ Back</button><small id="objStep"></small><button data-close>Close</button></div>
+<h2 id="objTitle"></h2><label id="objName">Object name<input id="profileName" maxlength="80" placeholder="e.g. Steel washer"></label>
+<div id="objSource"><p>Use a clear photo or capture a frame. Drag a box around one item, including a narrow edge of background.</p>
+<input type="file" id="sample" accept="image/*">
+<div class="pair"><button id="snap">Use camera</button><button id="remoteSnap">Phone frame</button></div>
+<button id="objSample">Try sample washers</button></div><canvas id="crop" hidden></canvas>
+<div id="refs"></div><div class="pair"><button id="confirmCrop" class="primary" disabled>Confirm selection →</button><button id="reviewSaved">Test saved samples</button></div><div class="pair"><button id="addRef" disabled>Use this sample →</button><button id="testRef" disabled>Test matches</button></div>
+<div id="objTesting"><label>Match threshold <output id="matchLabel">78%</output><input type="range" min="50" max="95" value="78" id="matchConf"></label>
+<div class="pair"><button id="moreRefs">+ Add sample</button><button id="matchesOK" class="primary" disabled>Matches look correct →</button></div></div><p id="feedback" role="status"></p><button id="saveRef" class="primary" disabled>Save object</button></dialog>
+<dialog id="stationForm">
+<div class="row"><button id="stepBack">‹ Back</button><small id="stepLabel">1 / 3</small><button data-close>Close</button></div><h2 id="stationTitle"></h2>
+<div id="chooseMethod">
+<button id="chooseLine" class="method"><b>Continuous counting</b>Draw a line and count objects crossing it.</button>
+<button id="chooseBox" class="method"><b>Instant counting</b>Draw a rectangle and count matching objects inside.</button>
+</div>
+<div id="drawStep">
+<div id="previewTools"><button id="cameraFrame">Camera</button><button id="phoneFrame">Phone</button><button id="loadFrame">Photo / video</button><button id="sampleFrame">Sample</button><input id="frameFile" type="file" accept="image/*,video/*" hidden></div>
+<p id="drawingHint"></p>
+<canvas id="drawing" width="800" height="450" aria-label="Drag to draw a counting line or rectangle"></canvas>
+<div id="drawTools"><div class="pair"><button id="resetZone">Reset</button><button id="undoZone">Undo</button></div>
+<label id="flowLabel">Count direction<select id="flow"></select></label>
+<label id="areaLabel">Count in rectangle<select id="areaRule"><option>Currently inside</option><option>Count each arrival once</option></select></label></div>
+</div>
+<div id="nameStep"><label>Station name<input id="stationName" maxlength="80" placeholder="e.g. Assembly Line B"></label><p id="summary"></p></div>
+<p id="stationError" role="alert"></p><button id="nextStep" class="primary">Continue →</button><button id="commitStation" class="primary">Save station</button></dialog>
+<dialog id="correction"><h2>Adjust count</h2><label>Change (+ or −)<input id="delta" type="number" step="1"></label><label>Reason<input id="reason" maxlength="120" placeholder="e.g. Missed object"></label><div class="pair"><button data-close>Cancel</button><button id="apply" class="primary">Apply</button></div></dialog>
+<dialog id="review"><h2>Finish session?</h2><p id="reviewText"></p><p id="reviewAccuracy"></p><div class="pair"><button data-close>Back</button><button class="primary" id="confirm">Save session</button></div></dialog>
+<dialog id="report"><h2 class="recentTitle">Counting summary</h2><div id="details"></div><div id="evidence"></div><div class="pair"><button data-close>Close</button><button id="single">Export CSV</button></div></dialog>
+<video playsinline muted hidden id="video"></video><script>
+function startupNotice(message){
+ const box=document.getElementById('startupNotice')||document.createElement('div')
+ box.id='startupNotice'
+ box.style.cssText='padding:18px;margin:10px 3%;background:#fff1cf;color:#6c3900;border-radius:12px'
+ box.textContent=message
+ document.body.prepend(box)
+}
+if(location.protocol==='file:'){
+ document.querySelector('main').hidden=true
+ document.querySelector('nav').hidden=true
+ document.getElementById('crumb').hidden=true
+ startupNotice('Start Phone.cmd in the Pix Count folder and use the link it opens. Opening index.html alone cannot start OpenCV.')
+}else{
+ window.addEventListener('error',event=>startupNotice(event.message||'Could not load the app. Reopen the launcher.'))
+ window.addEventListener('unhandledrejection',event=>startupNotice(String(event.reason)))
+ const script=document.createElement('script')
+ script.src='/client.js'
+ script.onerror=()=>startupNotice('The server is out of date or unavailable. Close its console and run Phone.cmd again.')
+ document.body.append(script)
+}
+</script></html>
